@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  plan      String   @default("مجاني")
+  avatar    String?
+  company   String?
+  isApproved Boolean @default(false)
+  selectedPlan String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contacts    Contact[]
+  campaigns   Campaign[]
+  templates   Template[]
+  funnels     Funnel[]
+  courses     Course[]
+  blogPosts   BlogPost[]
+  memberships Membership[]
+  products    Product[]
+  orders      Order[]
+  affiliates  Affiliate[]
+  forms       Form[]
+  automations Automation[]
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  group     String   @default("عام")
+  status    String   @default("نشط")
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id])
+  campaigns ContactCampaign[]
+}
+
+model Campaign {
+  id          String   @id @default(cuid())
+  name        String
+  subject     String
+  templateId  String?
+  status      String   @default("مسودة")
+  sentCount   Int      @default(0)
+  openCount   Int      @default(0)
+  clickCount  Int      @default(0)
+  bounceCount Int      @default(0)
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User              @relation(fields: [userId], references: [id])
+  contacts  ContactCampaign[]
+  template  Template?         @relation(fields: [templateId], references: [id])
+}
+
+model ContactCampaign {
+  id         String   @id @default(cuid())
+  contactId  String
+  campaignId String
+  status     String   @default("معلق")
+  opened     Boolean  @default(false)
+  clicked    Boolean  @default(false)
+  bounced    Boolean  @default(false)
+  sentAt     DateTime?
+  createdAt  DateTime @default(now())
+  contact    Contact  @relation(fields: [contactId], references: [id])
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+
+  @@unique([contactId, campaignId])
+}
+
+model Template {
+  id        String     @id @default(cuid())
+  name      String
+  subject   String
+  body      String
+  category  String     @default("تسويقي")
+  isDefault Boolean    @default(false)
+  userId    String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id])
+  campaigns Campaign[]
+}
+
+model Funnel {
+  id        String   @id @default(cuid())
+  name      String
+  status    String   @default("مسودة")
+  steps     String   @default("[]")
+  views     Int      @default(0)
+  conversions Int    @default(0)
+  revenue   Float    @default(0)
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  status      String   @default("مسودة")
+  price       Float    @default(0)
+  students    Int      @default(0)
+  rating      Float    @default(0)
+  lessons     Int      @default(0)
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id])
+}
+
+model BlogPost {
+  id        String   @id @default(cuid())
+  title     String
+  content   String   @default("")
+  status    String   @default("مسودة")
+  views     Int      @default(0)
+  category  String   @default("عام")
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Membership {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  price       Float    @default(0)
+  members     Int      @default(0)
+  status      String   @default("نشط")
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  price       Float    @default(0)
+  stock       Int      @default(0)
+  status      String   @default("نشط")
+  salesCount  Int      @default(0)
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id])
+  orders Order[]
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  amount    Float
+  status    String   @default("معلق")
+  customer  String
+  email     String
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Affiliate {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  commission Float   @default(0)
+  sales     Int      @default(0)
+  clicks    Int      @default(0)
+  status    String   @default("نشط")
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Form {
+  id        String   @id @default(cuid())
+  name      String
+  fields    String   @default("[]")
+  submissions Int    @default(0)
+  status    String   @default("نشط")
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Automation {
+  id        String   @id @default(cuid())
+  name      String
+  trigger   String   @default("")
+  actions   String   @default("[]")
+  status    String   @default("نشط")
+  executions Int     @default(0)
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
